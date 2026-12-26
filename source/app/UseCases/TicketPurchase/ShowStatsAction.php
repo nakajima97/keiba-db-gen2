@@ -149,10 +149,10 @@ class ShowStatsAction
     private function resolveStartDate(string $period): ?string
     {
         return match ($period) {
-            '1m' => now()->subMonth()->toDateString(),
-            '3m' => now()->subMonths(3)->toDateString(),
-            '6m' => now()->subMonths(6)->toDateString(),
-            '1y' => now()->subYear()->toDateString(),
+            '1m' => now()->subMonthNoOverflow()->toDateString(),
+            '3m' => now()->subMonthsNoOverflow(3)->toDateString(),
+            '6m' => now()->subMonthsNoOverflow(6)->toDateString(),
+            '1y' => now()->subYearNoOverflow()->toDateString(),
             default => null,
         };
     }

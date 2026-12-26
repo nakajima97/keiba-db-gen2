@@ -3,6 +3,7 @@
 use App\Models\BuyType;
 use App\Models\Race;
 use App\Models\RacePayout;
+use App\Models\RacePayoutHorse;
 use App\Models\TicketPurchase;
 use App\Models\TicketType;
 use App\Models\User;
@@ -137,3 +138,50 @@ test('期間を指定するとレース開催日で絞り込まれる', function
     ['all', 'all', 5],
     ['invalid', 'all', 5],
 ]);
+
+test('月末でも期間の開始日が翌月に繰り越されない', function () {
+    // Arrange
+    $this->travelTo('2026-03-31');
+    $user = User::factory()->create();
+    createStatsTicket($user, 'tansho', 'single', ['horses' => [1]], raceDate: '2026-02-28');
+
+    // Act
+    $response = $this->actingAs($user)->get(route('tickets.stats', ['period' => '1m']));
+
+    // Assert
+    $response->assertInertia(fn ($page) => $page->where('summary.count', 1));
+});
+
+test('三連複の2頭軸流しは相手の頭数分の点数で集計される', function () {
+    // Arrange
+    $user = User::factory()->create();
+    createStatsTicket($user, 'sanrenpuku', 'nagashi', ['axis1' => [1], 'axis2' => [2], 'others' => [3, 4, 5]], payoutAmount: 600);
+
+    // Act
+    $response = $this->actingAs($user)->get(route('tickets.stats'));
+
+    // Assert
+    $response->assertInertia(fn ($page) => $page
+        ->where('summary', ['count' => 1, 'purchase_amount' => 300, 'payout_amount' => 600, 'return_rate' => 200, 'hit_rate' => 100])
+    );
+});
+
+test('払戻金額が未記録の2頭軸流しは、マイグレーションで的中した馬券だけ補完される', function () {
+    // Arrange
+    $user = User::factory()->create();
+    createStatsTicket($user, 'sanrenpuku', 'nagashi', ['axis1' => [1], 'axis2' => [2], 'others' => [3, 4]]);
+    createStatsTicket($user, 'sanrenpuku', 'nagashi', ['axis1' => [1], 'axis2' => [5], 'others' => [3, 4]]);
+    foreach (RacePayout::all() as $payout) {
+        $payout->update(['payout_amount' => 1200]);
+        foreach ([1, 2, 3] as $index => $horseNumber) {
+            RacePayoutHorse::create(['race_payout_id' => $payout->id, 'horse_number' => $horseNumber, 'sort_order' => $index + 1]);
+        }
+    }
+
+    // Act
+    $migration = require database_path('migrations/2026_12_26_000000_backfill_payout_amount_for_two_axis_nagashi_ticket_purchases.php');
+    $migration->up();
+
+    // Assert
+    expect(TicketPurchase::orderBy('id')->pluck('payout_amount')->all())->toBe([1200, null]);
+});
