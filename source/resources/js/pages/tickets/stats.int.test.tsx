@@ -9,7 +9,7 @@ const { routerGet } = vi.hoisted(() => ({ routerGet: vi.fn() }));
 vi.mock("@inertiajs/react", () =>
 	createInertiaReactMock({
 		usePage: () => ({
-			props: { period: "all", summary: null, ticketTypes: [] },
+			props: { period: "all", years: [], summary: null, ticketTypes: [] },
 		}),
 		router: { get: routerGet },
 	}),

@@ -130,6 +130,7 @@ const dummyRecentSamples: InsightsRecentSample[] = [
 
 const baseProps: InsightsViewProps = {
 	period: "1m",
+	years: ["2026", "2025"],
 	onPeriodChange: vi.fn(),
 	summary: dummySummary,
 	patternBreakdown: dummyPatternBreakdown,
@@ -347,6 +348,24 @@ describe("InsightsView", () => {
 	});
 
 	describe("期間フィルタ", () => {
+		it("期間の選択肢に年が新しい順で表示される", () => {
+			// Act
+			render(<InsightsView {...baseProps} />);
+
+			// Assert
+			expect(
+				screen.getAllByText(/^(直近\d.*|\d{4}年|全期間)$/).map((e) => e.textContent),
+			).toEqual([
+				"直近1ヶ月",
+				"直近3ヶ月",
+				"直近6ヶ月",
+				"直近1年",
+				"2026年",
+				"2025年",
+				"全期間",
+			]);
+		});
+
 		it("期間を変更すると onPeriodChange が InsightsPeriod 型の値で呼ばれる", async () => {
 			// Arrange
 			const onPeriodChange = vi.fn();

@@ -242,6 +242,45 @@ test('period=all のとき期間制限なく全データが集計される', fun
     );
 });
 
+test('年を指定するとその年の1月1日から12月31日のデータだけが集計される', function () {
+    // Arrange
+    $user = User::factory()->create();
+    foreach (['2024-12-31', '2025-01-01', '2025-12-31', '2026-01-01'] as $raceDate) {
+        createInsightsTicket(
+            user: $user,
+            raceDate: $raceDate,
+            buyType: 'nagashi',
+            ticketType: 'umaren',
+            selections: ['axis' => [1], 'others' => [2, 3]],
+            resultHorses: defaultResultHorses(),
+        );
+    }
+
+    // Act
+    $response = $this->actingAs($user)->get(route('insights', ['period' => '2025']));
+
+    // Assert
+    $response->assertInertia(fn ($page) => $page
+        ->where('period', '2025')
+        ->where('years', ['2026', '2025', '2024'])
+        ->where('summary.total_tickets', 2)
+    );
+});
+
+test('自分の馬券がない年を指定した場合は 1m として扱われる', function () {
+    // Arrange
+    $user = User::factory()->create();
+
+    // Act
+    $response = $this->actingAs($user)->get(route('insights', ['period' => '2024']));
+
+    // Assert
+    $response->assertInertia(fn ($page) => $page
+        ->where('period', '1m')
+        ->where('years', [])
+    );
+});
+
 test('軸が1〜2着・相手も1〜2着のとき pattern=hit に分類される', function () {
     // Arrange
     $user = User::factory()->create();

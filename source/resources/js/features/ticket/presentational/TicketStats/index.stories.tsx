@@ -4,7 +4,7 @@ import TicketStats from ".";
 const meta: Meta<typeof TicketStats> = {
 	title: "features/ticket/presentational/TicketStats",
 	component: TicketStats,
-	args: { period: "all", onPeriodChange: () => {} },
+	args: { period: "all", years: ["2026", "2025"], onPeriodChange: () => {} },
 };
 
 export default meta;

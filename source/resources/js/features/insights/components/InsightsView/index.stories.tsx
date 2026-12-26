@@ -10,7 +10,8 @@ const meta: Meta<typeof InsightsView> = {
 export default meta;
 type Story = StoryObj<typeof InsightsView>;
 
-const baseArgs: Pick<InsightsViewProps, "onPeriodChange"> = {
+const baseArgs: Pick<InsightsViewProps, "years" | "onPeriodChange"> = {
+	years: ["2026", "2025"],
 	onPeriodChange: () => {},
 };
 

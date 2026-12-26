@@ -21,6 +21,7 @@ class ShowStatsAction
     ) {}
 
     /**
+     * @param  string  $period  1m/3m/6m/1y/all、または西暦4桁の年
      * @return array{
      *   summary: array{
      *     count: int,
@@ -66,6 +67,7 @@ class ShowStatsAction
                     ->whereColumn('race_payouts.race_id', 'races.id');
             })
             ->when($startDate !== null, fn ($query) => $query->where('races.race_date', '>=', $startDate))
+            ->when(ctype_digit($period), fn ($query) => $query->whereYear('races.race_date', $period))
             ->orderBy('ticket_types.sort_order')
             ->orderBy('buy_types.sort_order')
             ->select([

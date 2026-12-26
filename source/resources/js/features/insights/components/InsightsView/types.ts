@@ -6,14 +6,15 @@
  */
 
 /**
- * 期間フィルタのプリセット値。
+ * 期間フィルタの値。
  * - `1m`: 直近1ヶ月（デフォルト）
  * - `3m`: 直近3ヶ月
  * - `6m`: 直近6ヶ月
  * - `1y`: 直近1年
  * - `all`: 全期間
+ * - 西暦の年（例: `2026`）: その年の1/1〜12/31
  */
-export type InsightsPeriod = "1m" | "3m" | "6m" | "1y" | "all";
+export type InsightsPeriod = "1m" | "3m" | "6m" | "1y" | "all" | `${number}`;
 
 /**
  * 4パターン分類。
@@ -122,6 +123,8 @@ export type InsightsRecentSample = {
  */
 export type InsightsViewProps = {
 	period: InsightsPeriod;
+	/** 期間フィルタで選択できる年（新しい順） */
+	years: `${number}`[];
 	onPeriodChange: (period: InsightsPeriod) => void;
 	summary: InsightsSummary | null;
 	patternBreakdown: InsightsPatternBreakdown[];

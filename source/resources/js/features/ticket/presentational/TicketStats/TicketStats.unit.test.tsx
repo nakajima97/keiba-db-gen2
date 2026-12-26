@@ -1,10 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import TicketStats from "./index";
 import type { TicketStatsProps } from "./types";
 
 const dummyProps: TicketStatsProps = {
 	period: "all",
+	years: ["2026", "2025"],
 	onPeriodChange: () => {},
 	summary: {
 		count: 4,
@@ -43,6 +45,32 @@ const cellTexts = (rowName: RegExp): (string | null)[] =>
 		.map((cell) => cell.textContent);
 
 describe("TicketStats", () => {
+	it("期間の選択肢に年が新しい順で表示され、選択するとその年が通知される", async () => {
+		// Arrange
+		const user = userEvent.setup();
+		const onPeriodChange = vi.fn();
+		render(<TicketStats {...dummyProps} onPeriodChange={onPeriodChange} />);
+
+		// Act
+		await user.click(screen.getByRole("combobox"));
+		const labels = screen
+			.getAllByRole("option")
+			.map((option) => option.textContent);
+		await user.click(screen.getByRole("option", { name: "2025年" }));
+
+		// Assert
+		expect(labels).toEqual([
+			"直近1ヶ月",
+			"直近3ヶ月",
+			"直近6ヶ月",
+			"直近1年",
+			"2026年",
+			"2025年",
+			"全期間",
+		]);
+		expect(onPeriodChange).toHaveBeenCalledWith("2025");
+	});
+
 	it("券種の小計と買い方ごとの内訳が表示される", () => {
 		// Act
 		render(<TicketStats {...dummyProps} />);
