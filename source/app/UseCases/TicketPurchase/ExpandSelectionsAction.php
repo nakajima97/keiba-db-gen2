@@ -103,6 +103,16 @@ class ExpandSelectionsAction
         }
 
         $axis = $this->extractIntList($selections['axis'] ?? []);
+
+        // sanrenpuku/nagashi の2頭軸は axis1/axis2 形式で保存される
+        if ($axis === []) {
+            $axis1 = $this->extractIntList($selections['axis1'] ?? []);
+            $axis2 = $this->extractIntList($selections['axis2'] ?? []);
+            if ($axis1 !== [] && $axis2 !== []) {
+                $axis = [...$axis1, ...$axis2];
+            }
+        }
+
         $others = $this->extractIntList($selections['others'] ?? []);
 
         if ($horseCount === 1) {

@@ -16,6 +16,7 @@ use App\Http\Controllers\RaceNominationController;
 use App\Http\Controllers\RaceNominationMarkColumnController;
 use App\Http\Controllers\RaceResultController;
 use App\Http\Controllers\TicketPurchaseController;
+use App\Http\Controllers\TicketStatsController;
 use App\Http\Controllers\TrainerNoteController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -29,6 +30,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/insights', [InsightsController::class, 'index'])->name('insights');
     Route::get('/tickets', [TicketPurchaseController::class, 'index'])->name('tickets.index');
     Route::get('/tickets/new', [TicketPurchaseController::class, 'create'])->name('tickets.new');
+    Route::get('/tickets/stats', [TicketStatsController::class, 'index'])->name('tickets.stats');
     Route::post('/tickets', [TicketPurchaseController::class, 'store'])->name('tickets.store');
     Route::delete('/tickets/{ticket_purchase}', [TicketPurchaseController::class, 'destroy'])->name('tickets.destroy');
 
