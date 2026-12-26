@@ -6,6 +6,7 @@ import {
 	FolderGit2,
 	LayoutGrid,
 	Search,
+	Trophy,
 } from "lucide-react";
 import AppLogo from "@/components/presentational/AppLogo";
 import { NavFooter } from "@/components/presentational/NavFooter";
@@ -23,7 +24,7 @@ import {
 import { dashboard, insights } from "@/routes";
 import { index as horsesIndex } from "@/routes/horses";
 import { index as racesIndex } from "@/routes/races";
-import { index } from "@/routes/tickets";
+import { index, stats } from "@/routes/tickets";
 import type { NavItem } from "@/types";
 
 const mainNavItems: NavItem[] = [
@@ -36,6 +37,11 @@ const mainNavItems: NavItem[] = [
 		title: "Tickets",
 		href: index(),
 		icon: FolderGit2,
+	},
+	{
+		title: "Ticket Stats",
+		href: stats(),
+		icon: Trophy,
 	},
 	{
 		title: "Races",

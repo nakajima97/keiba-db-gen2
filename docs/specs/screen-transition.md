@@ -25,6 +25,7 @@ flowchart TD
     RaceResultEdit -->|馬名リンク| HorseDetail
     Nav -->|Horses| HorsesIndex[競走馬検索画面\n/horses]
     HorsesIndex -->|馬名リンク| HorseDetail
+    Nav -->|Ticket Stats| TicketStats[馬券種別成績画面\n/tickets/stats]
     Nav -->|Insights| Insights[振り返り画面\n/insights]
     Insights -->|直近サンプル一覧の行クリック| RaceDetail
 ```
