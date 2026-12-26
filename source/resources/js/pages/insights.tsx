@@ -8,11 +8,13 @@ import type {
 	InsightsPopularityReturn,
 	InsightsRecentSample,
 	InsightsSummary,
+	InsightsViewProps,
 } from "@/features/insights/components/InsightsView";
 import { insights } from "@/routes";
 
 type InsightsPageProps = {
 	period: InsightsPeriod;
+	years: InsightsViewProps["years"];
 	summary: InsightsSummary | null;
 	patternBreakdown: InsightsPatternBreakdown[];
 	popularityPatternMatrix: InsightsPopularityPatternCell[];
@@ -24,6 +26,7 @@ type InsightsPageProps = {
 const Insights = () => {
 	const {
 		period,
+		years,
 		summary,
 		patternBreakdown,
 		popularityPatternMatrix,
@@ -45,6 +48,7 @@ const Insights = () => {
 			<Head title="振り返り" />
 			<InsightsView
 				period={period}
+				years={years}
 				onPeriodChange={handlePeriodChange}
 				summary={summary}
 				patternBreakdown={patternBreakdown}

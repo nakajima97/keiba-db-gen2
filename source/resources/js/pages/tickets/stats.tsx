@@ -9,7 +9,7 @@ import { stats } from "@/routes/tickets";
 type TicketStatsPageProps = Omit<TicketStatsProps, "onPeriodChange">;
 
 const TicketsStats = () => {
-	const { period, summary, ticketTypes } =
+	const { period, years, summary, ticketTypes } =
 		usePage<TicketStatsPageProps>().props;
 
 	const handlePeriodChange = (next: TicketStatsPeriod) => {
@@ -25,6 +25,7 @@ const TicketsStats = () => {
 			<Head title="馬券種別成績" />
 			<TicketStats
 				period={period}
+				years={years}
 				onPeriodChange={handlePeriodChange}
 				summary={summary}
 				ticketTypes={ticketTypes}

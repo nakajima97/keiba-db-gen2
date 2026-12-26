@@ -139,6 +139,41 @@ test('期間を指定するとレース開催日で絞り込まれる', function
     ['invalid', 'all', 5],
 ]);
 
+test('年を指定するとその年の1月1日から12月31日のレースだけが集計される', function () {
+    // Arrange
+    $user = User::factory()->create();
+    foreach (['2024-12-31', '2025-01-01', '2025-12-31', '2026-01-01'] as $raceDate) {
+        createStatsTicket($user, 'tansho', 'single', ['horses' => [1]], raceDate: $raceDate);
+    }
+
+    // Act
+    $response = $this->actingAs($user)->get(route('tickets.stats', ['period' => '2025']));
+
+    // Assert
+    $response->assertInertia(fn ($page) => $page
+        ->where('period', '2025')
+        ->where('years', ['2026', '2025', '2024'])
+        ->where('summary.count', 2)
+    );
+});
+
+test('自分の馬券がない年は選択肢に含まれず、指定しても全期間として扱われる', function () {
+    // Arrange
+    $user = User::factory()->create();
+    createStatsTicket($user, 'tansho', 'single', ['horses' => [1]], raceDate: '2025-06-01');
+    createStatsTicket(User::factory()->create(), 'tansho', 'single', ['horses' => [1]], raceDate: '2024-06-01');
+
+    // Act
+    $response = $this->actingAs($user)->get(route('tickets.stats', ['period' => '2024']));
+
+    // Assert
+    $response->assertInertia(fn ($page) => $page
+        ->where('period', 'all')
+        ->where('years', ['2025'])
+        ->where('summary.count', 1)
+    );
+});
+
 test('月末でも期間の開始日が翌月に繰り越されない', function () {
     // Arrange
     $this->travelTo('2026-03-31');

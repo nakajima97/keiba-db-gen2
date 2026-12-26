@@ -21,12 +21,11 @@ import type {
 	InsightsViewProps,
 } from "./types";
 
-const PERIOD_OPTIONS: { value: InsightsPeriod; label: string }[] = [
+const RECENT_PERIOD_OPTIONS: { value: InsightsPeriod; label: string }[] = [
 	{ value: "1m", label: "直近1ヶ月" },
 	{ value: "3m", label: "直近3ヶ月" },
 	{ value: "6m", label: "直近6ヶ月" },
 	{ value: "1y", label: "直近1年" },
-	{ value: "all", label: "全期間" },
 ];
 
 const PATTERN_LABELS: Record<InsightsPattern, string> = {
@@ -69,6 +68,7 @@ const formatPercent = (value: number): string => `${value.toFixed(1)}%`;
 
 const InsightsView = ({
 	period,
+	years,
 	onPeriodChange,
 	summary,
 	patternBreakdown,
@@ -96,11 +96,17 @@ const InsightsView = ({
 						<SelectValue placeholder="期間を選択" />
 					</SelectTrigger>
 					<SelectContent>
-						{PERIOD_OPTIONS.map((opt) => (
+						{RECENT_PERIOD_OPTIONS.map((opt) => (
 							<SelectItem key={opt.value} value={opt.value}>
 								{opt.label}
 							</SelectItem>
 						))}
+						{years.map((year) => (
+							<SelectItem key={year} value={year}>
+								{year}年
+							</SelectItem>
+						))}
+						<SelectItem value="all">全期間</SelectItem>
 					</SelectContent>
 				</Select>
 			</div>

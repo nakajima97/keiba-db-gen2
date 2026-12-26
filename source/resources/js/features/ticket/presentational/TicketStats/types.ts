@@ -1,7 +1,7 @@
 /**
- * 期間フィルタのプリセット値（レース開催日で絞り込む）。デフォルトは `all`。
+ * 期間フィルタの値。プリセット値または西暦の年（レース開催日で絞り込む）。デフォルトは `all`。
  */
-export type TicketStatsPeriod = "1m" | "3m" | "6m" | "1y" | "all";
+export type TicketStatsPeriod = "1m" | "3m" | "6m" | "1y" | "all" | `${number}`;
 
 /**
  * 馬券のまとまり1つ分の集計値。
@@ -33,6 +33,8 @@ export type TicketStatsTicketType = TicketStatsValues & {
 
 export type TicketStatsProps = {
 	period: TicketStatsPeriod;
+	/** 期間フィルタで選択できる年（新しい順） */
+	years: `${number}`[];
 	onPeriodChange: (period: TicketStatsPeriod) => void;
 	/** 全体の合計。対象の馬券がない場合は null */
 	summary: TicketStatsValues | null;

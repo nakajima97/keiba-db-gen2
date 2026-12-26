@@ -10,6 +10,7 @@ vi.mock("@inertiajs/react", () =>
 		usePage: () => ({
 			props: {
 				period: "1m",
+				years: [],
 				summary: {
 					total_tickets: 10,
 					total_purchase_amount: 10000,

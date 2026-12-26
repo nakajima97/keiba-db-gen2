@@ -19,12 +19,11 @@ import type {
 	TicketStatsValues,
 } from "./types";
 
-const PERIOD_OPTIONS: { value: TicketStatsPeriod; label: string }[] = [
+const RECENT_PERIOD_OPTIONS: { value: TicketStatsPeriod; label: string }[] = [
 	{ value: "1m", label: "直近1ヶ月" },
 	{ value: "3m", label: "直近3ヶ月" },
 	{ value: "6m", label: "直近6ヶ月" },
 	{ value: "1y", label: "直近1年" },
-	{ value: "all", label: "全期間" },
 ];
 
 const VALUE_HEADERS = ["件数", "購入額", "払戻額", "回収率", "的中率"];
@@ -58,6 +57,7 @@ const ValueCells = ({ values }: { values: TicketStatsValues }) => (
 
 const TicketStats = ({
 	period,
+	years,
 	onPeriodChange,
 	summary,
 	ticketTypes,
@@ -79,11 +79,17 @@ const TicketStats = ({
 						<SelectValue placeholder="期間を選択" />
 					</SelectTrigger>
 					<SelectContent>
-						{PERIOD_OPTIONS.map((option) => (
+						{RECENT_PERIOD_OPTIONS.map((option) => (
 							<SelectItem key={option.value} value={option.value}>
 								{option.label}
 							</SelectItem>
 						))}
+						{years.map((year) => (
+							<SelectItem key={year} value={year}>
+								{year}年
+							</SelectItem>
+						))}
+						<SelectItem value="all">全期間</SelectItem>
 					</SelectContent>
 				</Select>
 			</div>

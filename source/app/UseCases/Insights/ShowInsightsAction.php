@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
  * 振り返り画面（馬連流し）の各種集計値を返す。
  *
  * 集計対象は `buy_type=nagashi` × `ticket_type=umaren` で、レース結果（race_result_horses）が
- * 入力済みのもののみ。期間（1m/3m/6m/1y/all）で `races.race_date` を絞り込む。
+ * 入力済みのもののみ。期間（1m/3m/6m/1y/all、または西暦4桁の年）で `races.race_date` を絞り込む。
  *
  * 4パターン分類は軸馬（selections.axis）と相手馬（selections.others）が
  * `finishing_order in (1, 2)` に含まれているかの組み合わせで決まる:
@@ -98,6 +98,10 @@ class ShowInsightsAction
 
         if ($startDate !== null) {
             $query->where('races.race_date', '>=', $startDate);
+        }
+
+        if (ctype_digit($period)) {
+            $query->whereYear('races.race_date', $period);
         }
 
         $rows = $query
@@ -370,8 +374,7 @@ class ShowInsightsAction
             '3m' => now()->subMonths(3)->toDateString(),
             '6m' => now()->subMonths(6)->toDateString(),
             '1y' => now()->subYear()->toDateString(),
-            'all' => null,
-            default => now()->subMonth()->toDateString(),
+            default => null,
         };
     }
 
