@@ -261,6 +261,24 @@ test('race_payouts のみ存在するときレース結果作成画面は has_ex
 
 // ===== POST /races/{uid}/result =====
 
+test('「結果未入力のみ」の一覧から遷移して保存すると、絞り込んだ一覧に戻る', function () use ($sampleText, $resultSampleText) {
+    // Arrange
+    $user = User::factory()->create();
+    ['venueId' => $venueId, 'now' => $now] = createRaceResultMasterData();
+    ['raceUid' => $raceUid] = createRaceWithUid($venueId, $now);
+    $parameters = ['uid' => $raceUid, 'from' => 'missing-results'];
+
+    // Act
+    $createResponse = $this->actingAs($user)->get(route('races.result.create', $parameters));
+    $storeResponse = $this->actingAs($user)->post(route('races.result.store', $parameters), [
+        'result_text' => $resultSampleText, 'text' => $sampleText,
+    ]);
+
+    // Assert
+    $createResponse->assertInertia(fn (Assert $page) => $page->where('fromMissingResults', true));
+    $storeResponse->assertRedirect(route('tickets.index', ['result' => 'missing']));
+});
+
 test('正常な払戻テキストで race_payouts が8件保存される', function () use ($sampleText, $resultSampleText) {
     // Arrange
     $user = User::factory()->create();

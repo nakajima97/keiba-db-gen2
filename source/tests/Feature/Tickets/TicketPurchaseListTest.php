@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Race;
+use App\Models\RacePayout;
+use App\Models\TicketPurchase;
 use App\Models\User;
 use App\Support\NanoId;
 use Carbon\CarbonInterface;
@@ -607,4 +610,67 @@ test('num_combinations: unit_stake が null でも num_combinations が返され
             return true;
         })
     );
+});
+
+// ===== 結果未入力のみの絞り込み =====
+
+test('結果未入力で絞り込むと、当日以前（日本時間）で払戻情報が未登録のレースの自分の馬券だけが返る', function () {
+    // Arrange: UTC では 2026-04-04、日本時間では 2026-04-05
+    $this->travelTo('2026-04-04 16:00:00');
+    $user = User::factory()->create();
+
+    $createTicket = fn (array $attributes): int => TicketPurchase::factory()
+        ->create(['user_id' => $user->id, ...$attributes])->id;
+    $createRace = fn (string $date): int => Race::factory()->create(['race_date' => $date])->id;
+
+    $todayId = $createTicket(['race_id' => $createRace('2026-04-05')]);
+    $pastWithPayoutAmountId = $createTicket(['race_id' => $createRace('2026-03-21'), 'payout_amount' => 1170]);
+
+    $createTicket(['race_id' => $createRace('2026-04-06')]);
+    $createTicket(['race_id' => null]);
+    $createTicket(['race_id' => $createRace('2026-03-22'), 'user_id' => User::factory()->create()->id]);
+    $raceWithResultId = $createRace('2026-03-29');
+    RacePayout::factory()->create(['race_id' => $raceWithResultId]);
+    $createTicket(['race_id' => $raceWithResultId]);
+
+    // Act
+    $response = $this->actingAs($user)->get(route('tickets.index', ['result' => 'missing']));
+
+    // Assert
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('tickets/index')
+        ->where('onlyMissingResult', true)
+        ->where('purchases', fn ($purchases) => collect($purchases)->pluck('id')->all() === [$todayId, $pastWithPayoutAmountId])
+    );
+});
+
+test('result に不正な値を指定した場合は絞り込まれない', function () {
+    // Arrange
+    $user = User::factory()->create();
+    $race = Race::factory()->create();
+    RacePayout::factory()->create(['race_id' => $race->id]);
+    TicketPurchase::factory()->create(['user_id' => $user->id, 'race_id' => $race->id]);
+
+    // Act
+    $response = $this->actingAs($user)->get(route('tickets.index', ['result' => 'invalid']));
+
+    // Assert
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('onlyMissingResult', false)
+        ->has('purchases', 1)
+    );
+});
+
+test('結果未入力で絞り込んだ一覧から馬券を削除すると、絞り込んだ一覧に戻る', function () {
+    // Arrange
+    $user = User::factory()->create();
+    $ticket = TicketPurchase::factory()->create(['user_id' => $user->id]);
+
+    // Act
+    $response = $this->actingAs($user)
+        ->delete(route('tickets.destroy', ['ticket_purchase' => $ticket->id, 'result' => 'missing']));
+
+    // Assert
+    $response->assertRedirect(route('tickets.index', ['result' => 'missing']));
+    $this->assertDatabaseMissing('ticket_purchases', ['id' => $ticket->id]);
 });

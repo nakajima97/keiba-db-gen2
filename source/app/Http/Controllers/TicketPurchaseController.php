@@ -16,11 +16,13 @@ class TicketPurchaseController extends Controller
 {
     public function index(Request $request, IndexAction $action): Response
     {
-        $result = $action->execute($request->user()->id);
+        $onlyMissingResult = $this->isMissingResultFilter($request);
+        $result = $action->execute($request->user()->id, $onlyMissingResult);
 
         return Inertia::render('tickets/index', [
             'purchases' => Inertia::merge(fn () => $result['purchases']),
             'nextCursor' => $result['nextCursor'],
+            'onlyMissingResult' => $onlyMissingResult,
         ]);
     }
 
@@ -50,6 +52,11 @@ class TicketPurchaseController extends Controller
     {
         $action->execute($ticketPurchase, $request->user());
 
-        return redirect()->route('tickets.index');
+        return redirect()->route('tickets.index', $this->isMissingResultFilter($request) ? ['result' => 'missing'] : []);
+    }
+
+    private function isMissingResultFilter(Request $request): bool
+    {
+        return $request->query('result') === 'missing';
     }
 }

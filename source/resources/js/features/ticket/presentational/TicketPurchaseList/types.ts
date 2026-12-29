@@ -24,6 +24,8 @@ export type TicketPurchaseListProps = {
 	purchases: TicketPurchaseListItem[];
 	hasMore: boolean;
 	isLoading: boolean;
+	onlyMissingResult: boolean;
+	onOnlyMissingResultChange: (checked: boolean) => void;
 	onLoadMore: () => void;
 	onDelete: (id: number) => void;
 };

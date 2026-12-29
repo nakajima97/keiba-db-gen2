@@ -37,6 +37,8 @@ const baseProps: TicketPurchaseListProps = {
 	purchases: [samplePurchase],
 	hasMore: false,
 	isLoading: false,
+	onlyMissingResult: false,
+	onOnlyMissingResultChange: noop,
 	onLoadMore: noop,
 	onDelete: noop,
 };
@@ -219,6 +221,71 @@ describe("TicketPurchaseList", () => {
 
 			// Assert
 			expect(onDelete).toHaveBeenCalledWith(1);
+		});
+	});
+
+	describe("結果未入力のみの絞り込み", () => {
+		it("チェックすると onOnlyMissingResultChange(true) が呼ばれる", async () => {
+			// Arrange
+			const onOnlyMissingResultChange = vi.fn();
+			const user = userEvent.setup();
+			render(
+				<TicketPurchaseList
+					{...baseProps}
+					onOnlyMissingResultChange={onOnlyMissingResultChange}
+				/>,
+			);
+
+			// Act
+			await user.click(screen.getByRole("checkbox", { name: "結果未入力のみ" }));
+
+			// Assert
+			expect(onOnlyMissingResultChange).toHaveBeenCalledWith(true);
+		});
+
+		it("読み込み中は切り替えられない", () => {
+			// Act
+			render(<TicketPurchaseList {...baseProps} isLoading />);
+
+			// Assert
+			expect(
+				screen.getByRole("checkbox", { name: "結果未入力のみ" }),
+			).toBeDisabled();
+		});
+
+		it("該当する馬券がないとき専用の文言が表示され、絞り込みは解除できる", () => {
+			// Act
+			render(
+				<TicketPurchaseList {...baseProps} purchases={[]} onlyMissingResult />,
+			);
+
+			// Assert
+			expect(
+				screen.getByText("結果が未入力の馬券はありません"),
+			).toBeInTheDocument();
+			expect(
+				screen.queryByText("まだ購入記録がありません"),
+			).not.toBeInTheDocument();
+			expect(
+				screen.getByRole("checkbox", { name: "結果未入力のみ" }),
+			).toBeChecked();
+		});
+
+		it.each([
+			[true, "/races/uid-1/result/new?from=missing-results"],
+			[false, "/races/uid-1/result/new"],
+		])("絞り込みが %s のとき「結果入力」の遷移先が %s である", (onlyMissingResult, href) => {
+			// Act
+			render(
+				<TicketPurchaseList
+					{...baseProps}
+					purchases={[{ ...samplePurchase, race_uid: "uid-1" }]}
+					onlyMissingResult={onlyMissingResult}
+				/>,
+			);
+
+			// Assert
+			expect(screen.getByText("結果入力")).toHaveAttribute("href", href);
 		});
 	});
 
