@@ -1,5 +1,7 @@
 import { Link } from "@inertiajs/react";
 import { Button } from "@/components/shadcn/ui/button";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Label } from "@/components/shadcn/ui/label";
 import { Spinner } from "@/components/shadcn/ui/spinner";
 import ScrollableTable from "@/components/presentational/ScrollableTable";
 import { newMethod } from "@/routes/tickets";
@@ -11,19 +13,41 @@ const TicketPurchaseList = ({
 	purchases,
 	hasMore,
 	isLoading,
+	onlyMissingResult,
+	onOnlyMissingResultChange,
 	onLoadMore,
 	onDelete,
 }: TicketPurchaseListProps) => {
+	const showsControls = purchases.length > 0 || onlyMissingResult;
+
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-center justify-between">
 				<h1 className="text-xl font-semibold">購入馬券一覧</h1>
-				{purchases.length > 0 && (
+				{showsControls && (
 					<Link href={newMethod.url()}>馬券を登録する</Link>
 				)}
 			</div>
 
-			{purchases.length === 0 ? (
+			{showsControls && (
+				<div className="flex items-center gap-2">
+					<Checkbox
+						id="only-missing-result"
+						checked={onlyMissingResult}
+						disabled={isLoading}
+						onCheckedChange={(checked) =>
+							onOnlyMissingResultChange(checked === true)
+						}
+					/>
+					<Label htmlFor="only-missing-result">結果未入力のみ</Label>
+				</div>
+			)}
+
+			{purchases.length === 0 && onlyMissingResult ? (
+				<div className="flex items-center justify-center py-16 text-muted-foreground">
+					<p>結果が未入力の馬券はありません</p>
+				</div>
+			) : purchases.length === 0 ? (
 				<div className="flex flex-col items-center justify-center gap-4 py-16 text-muted-foreground">
 					<p>まだ購入記録がありません</p>
 					<Link href={newMethod.url()}>馬券を登録する</Link>
@@ -106,7 +130,7 @@ const TicketPurchaseList = ({
 												</Link>
 											) : (
 												<Link
-													href={`/races/${purchase.race_uid}/result/new`}
+													href={`/races/${purchase.race_uid}/result/new${onlyMissingResult ? "?from=missing-results" : ""}`}
 													className="text-sm underline"
 												>
 													結果入力

@@ -9,10 +9,11 @@ type RaceResultCreateProps = {
 		race_number: number;
 		has_existing_result: boolean;
 	};
+	fromMissingResults: boolean;
 };
 
 const RaceResultCreate = () => {
-	const { race } = usePage<RaceResultCreateProps>().props;
+	const { race, fromMissingResults } = usePage<RaceResultCreateProps>().props;
 
 	return (
 		<>
@@ -22,6 +23,7 @@ const RaceResultCreate = () => {
 				venueName={race.venue_name}
 				raceDate={race.race_date}
 				raceNumber={race.race_number}
+				fromMissingResults={fromMissingResults}
 				disabled={race.has_existing_result}
 			/>
 		</>

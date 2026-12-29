@@ -1,17 +1,20 @@
 import TicketPurchaseDeleteConfirmDialog from "@/features/ticket/presentational/TicketPurchaseDeleteConfirmDialog";
 import TicketPurchaseList from "@/features/ticket/presentational/TicketPurchaseList";
 import type { TicketPurchaseListItem } from "@/features/ticket/presentational/TicketPurchaseList";
-import { destroy as destroyTicket } from "@/routes/tickets";
+import { destroy as destroyTicket, index as ticketsIndex } from "@/routes/tickets";
 import { Head, router, usePage } from "@inertiajs/react";
 import { useState } from "react";
 
 type TicketsIndexProps = {
 	purchases: TicketPurchaseListItem[];
 	nextCursor: string | null;
+	onlyMissingResult: boolean;
 };
 
 const TicketsIndex = () => {
-	const { purchases, nextCursor } = usePage<TicketsIndexProps>().props;
+	const { purchases, nextCursor, onlyMissingResult } =
+		usePage<TicketsIndexProps>().props;
+	const filterQuery = onlyMissingResult ? { result: "missing" } : {};
 	const [isLoading, setIsLoading] = useState(false);
 	const [selectedPurchase, setSelectedPurchase] =
 		useState<TicketPurchaseListItem | null>(null);
@@ -25,6 +28,14 @@ const TicketsIndex = () => {
 			data: { cursor: nextCursor },
 			onFinish: () => setIsLoading(false),
 			onError: () => setIsLoading(false),
+		});
+	};
+
+	const handleOnlyMissingResultChange = (checked: boolean) => {
+		// 切り替え中に追加読み込みが走ると、切り替え前の条件の馬券が一覧に混ざるため、読み込み中として操作を止める
+		setIsLoading(true);
+		router.get(ticketsIndex.url(), checked ? { result: "missing" } : {}, {
+			onFinish: () => setIsLoading(false),
 		});
 	};
 
@@ -49,7 +60,7 @@ const TicketsIndex = () => {
 		setIsSubmitting(true);
 		setErrorMessage(null);
 
-		router.delete(destroyTicket.url(selectedPurchase.id), {
+		router.delete(destroyTicket.url(selectedPurchase.id, { query: filterQuery }), {
 			onSuccess: () => {
 				setSelectedPurchase(null);
 			},
@@ -78,6 +89,8 @@ const TicketsIndex = () => {
 				purchases={purchases}
 				hasMore={nextCursor !== null}
 				isLoading={isLoading}
+				onlyMissingResult={onlyMissingResult}
+				onOnlyMissingResultChange={handleOnlyMissingResultChange}
 				onLoadMore={handleLoadMore}
 				onDelete={handleDeleteClick}
 			/>

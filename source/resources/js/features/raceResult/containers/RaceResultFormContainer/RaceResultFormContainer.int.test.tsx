@@ -48,4 +48,22 @@ describe("RaceResultFormContainer", () => {
 			expect.any(Object),
 		);
 	});
+
+	it("「結果未入力のみ」の一覧から遷移してきた場合、送信先に from が引き継がれる", async () => {
+		// Arrange
+		const user = userEvent.setup();
+		render(<RaceResultFormContainer {...defaultProps} fromMissingResults />);
+		await user.type(screen.getByLabelText("着順情報をペースト"), "result");
+		await user.type(screen.getByLabelText("払い戻し情報をペースト"), "payout");
+
+		// Act
+		await user.click(screen.getByRole("button", { name: "保存する" }));
+
+		// Assert
+		expect(router.post).toHaveBeenCalledWith(
+			"/races/test-uid-123/result?from=missing-results",
+			expect.any(Object),
+			expect.any(Object),
+		);
+	});
 });

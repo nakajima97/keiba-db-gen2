@@ -3,12 +3,16 @@
 namespace App\UseCases\TicketPurchase;
 
 use App\Models\TicketPurchase;
+use Illuminate\Support\Facades\DB;
 
 /**
  * 認証ユーザーの馬券購入一覧（カーソルページネーション付き）を返す。
  *
  * JOIN クエリ・金額計算・ExpandSelectionsAction 呼び出しを集約し、
  * Controller から切り出すことで薄いコントローラー設計を保つ。
+ *
+ * 結果未入力のみに絞り込む場合は、払戻情報（race_payouts）が未登録で、開催日が今日以前のレースの馬券を返す。
+ * レースに紐づかない馬券は結果を入力できないため含めない。
  */
 class IndexAction
 {
@@ -35,7 +39,7 @@ class IndexAction
      *   nextCursor: string|null,
      * }
      */
-    public function execute(int $userId): array
+    public function execute(int $userId, bool $onlyMissingResult = false): array
     {
         $paginator = TicketPurchase::query()
             ->where('ticket_purchases.user_id', $userId)
@@ -57,6 +61,13 @@ class IndexAction
                 'buy_types.name as buy_type_name',
             ])
             ->selectRaw('EXISTS(SELECT 1 FROM race_payouts WHERE race_payouts.race_id = races.id) as has_race_result')
+            ->when($onlyMissingResult, fn ($query) => $query
+                // アプリのタイムゾーンは UTC のため、開催日の判定は日本時間の日付で行う
+                ->where('races.race_date', '<=', now('Asia/Tokyo')->toDateString())
+                ->whereNotExists(fn ($sub) => $sub
+                    ->select(DB::raw(1))
+                    ->from('race_payouts')
+                    ->whereColumn('race_payouts.race_id', 'races.id')))
             ->orderByDesc('race_date')
             ->orderByDesc('venue_name')
             ->orderByDesc('race_number')

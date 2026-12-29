@@ -6,6 +6,8 @@ type RaceResultFormContainerProps = {
 	venueName: string;
 	raceDate: string;
 	raceNumber: number;
+	/** 「結果未入力のみ」の一覧から遷移してきたか。保存後にその一覧へ戻すため送信先に引き継ぐ */
+	fromMissingResults?: boolean;
 	disabled?: boolean;
 };
 
@@ -14,13 +16,15 @@ const RaceResultFormContainer = ({
 	venueName,
 	raceDate,
 	raceNumber,
+	fromMissingResults = false,
 	disabled,
 }: RaceResultFormContainerProps) => {
 	const form = useForm({ result_text: "", text: "" });
 
 	const handleSubmit = () => {
 		form.clearErrors();
-		form.post(`/races/${raceUid}/result`, {
+		const query = fromMissingResults ? "?from=missing-results" : "";
+		form.post(`/races/${raceUid}/result${query}`, {
 			onError: (errors) => {
 				if (!errors.result_text && !errors.text) {
 					form.setError("text", "保存に失敗しました。");

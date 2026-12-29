@@ -9,7 +9,8 @@ flowchart TD
     TicketsIndex -->|馬券を登録するボタン| TicketsNew
     TicketsIndex -->|結果入力リンク（未入力）| RaceResultNew[レース結果入力画面\n/races/uid/result/new]
     TicketsIndex -->|確認・編集リンク（入力済み）| RaceResultEdit[レース結果確認・編集画面\n/races/uid/result/edit]
-    RaceResultNew -->|保存ボタン押下| TicketsIndex
+    TicketsIndex -->|結果未入力のみのチェック（絞り込み）| TicketsIndex
+    RaceResultNew -->|保存ボタン押下（絞り込んだ一覧から来た場合は絞り込みを維持）| TicketsIndex
     Nav[ナビゲーションメニュー] -->|レース一覧| RacesIndex[レース一覧画面\n/races]
     RacesIndex -->|行クリック| RaceDetail[レース詳細画面\n/races/uid]
     RacesIndex -->|レース情報入力ボタン| RacesNew[レース情報入力画面\n/races/new]

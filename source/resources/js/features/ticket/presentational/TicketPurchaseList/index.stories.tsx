@@ -12,10 +12,17 @@ type Story = StoryObj<typeof TicketPurchaseList>;
 
 const baseArgs: Pick<
 	TicketPurchaseListProps,
-	"hasMore" | "isLoading" | "onLoadMore" | "onDelete"
+	| "hasMore"
+	| "isLoading"
+	| "onlyMissingResult"
+	| "onOnlyMissingResultChange"
+	| "onLoadMore"
+	| "onDelete"
 > = {
 	hasMore: false,
 	isLoading: false,
+	onlyMissingResult: false,
+	onOnlyMissingResultChange: () => {},
 	onLoadMore: () => {},
 	onDelete: () => {},
 };
@@ -161,6 +168,24 @@ export const WithNoPayoutAmount: Story = {
 	args: {
 		...baseArgs,
 		purchases: samplePurchases,
+	},
+};
+
+export const OnlyMissingResult: Story = {
+	name: "結果未入力のみ（払い戻し金額だけ記録済みの馬券を含む）",
+	args: {
+		...baseArgs,
+		onlyMissingResult: true,
+		purchases: [{ ...samplePurchases[2], payout_amount: 1200 }, samplePurchases[3]],
+	},
+};
+
+export const OnlyMissingResultEmpty: Story = {
+	name: "結果未入力のみ（該当なし）",
+	args: {
+		...baseArgs,
+		onlyMissingResult: true,
+		purchases: [],
 	},
 };
 

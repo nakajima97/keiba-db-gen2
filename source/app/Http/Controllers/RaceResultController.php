@@ -18,10 +18,11 @@ use Inertia\Response;
 
 class RaceResultController extends Controller
 {
-    public function create(string $uid, ShowAction $action): Response
+    public function create(string $uid, Request $request, ShowAction $action): Response
     {
         return Inertia::render('races/result/create', [
             'race' => $action->execute($uid),
+            'fromMissingResults' => $this->isFromMissingResults($request),
         ]);
     }
 
@@ -33,7 +34,7 @@ class RaceResultController extends Controller
             return redirect()->back()->withErrors([$e->field => $e->getMessage()])->withInput();
         }
 
-        return redirect()->route('tickets.index');
+        return redirect()->route('tickets.index', $this->isFromMissingResults($request) ? ['result' => 'missing'] : []);
     }
 
     public function edit(string $uid, Request $request, ShowResultAction $action, ListByRaceAction $listByRace): Response
@@ -56,5 +57,13 @@ class RaceResultController extends Controller
         }
 
         return response()->json(['message' => 'レース結果を削除しました']);
+    }
+
+    /**
+     * 購入馬券一覧の「結果未入力のみ」から遷移してきたか。保存後に絞り込んだ一覧へ戻すために使う。
+     */
+    private function isFromMissingResults(Request $request): bool
+    {
+        return $request->query('from') === 'missing-results';
     }
 }
